@@ -163,9 +163,9 @@ unverändert), installiert die systemd-Units und führt `--check` aus. Nur wenn
 der Check klappt, wird der Timer aktiviert. Die letzten drei Versionen bleiben
 unter `/opt` liegen.
 
-Solange das Repo privat ist, braucht der Download ein GitHub-Token
-(`sudo GITHUB_TOKEN=… bash install.sh vX.Y.Z`) oder man lädt Tarball und
-`SHA256SUMS` selbst herunter: `sudo bash install.sh vX.Y.Z --tarball … --sums …`.
+Ohne Internet auf dem Server: Tarball und `SHA256SUMS` aus dem Release selbst
+herunterladen, auf den Server kopieren und
+`sudo bash install.sh vX.Y.Z --tarball … --sums …` aufrufen.
 
 Voraussetzungen auf dem Server:
 

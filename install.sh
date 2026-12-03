@@ -3,10 +3,6 @@
 #
 #   sudo bash install.sh vX.Y.Z
 #   sudo bash install.sh vX.Y.Z --tarball ./hs-authentik-sync-vX.Y.Z.tar.gz --sums ./SHA256SUMS
-#
-# Bei privatem Repo: GITHUB_TOKEN (read-only, contents:read) in der Umgebung setzen,
-#   sudo GITHUB_TOKEN=... bash install.sh vX.Y.Z
-# oder Tarball + SHA256SUMS vorher selbst herunterladen und --tarball/--sums nutzen.
 set -euo pipefail
 
 REPO="juki-schoemberg/headscale-authentik-sync"
@@ -21,7 +17,7 @@ die() { echo "FEHLER: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
 
 usage() {
-    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
 }
 
@@ -50,20 +46,7 @@ trap 'rm -rf "$WORK"' EXIT
 ASSET="${NAME}-${VERSION}.tar.gz"
 
 download() {
-    local url="https://github.com/${REPO}/releases/download/${VERSION}/$1"
-    local out="$2"
-    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
-        # Private Repos: Asset ueber die API laden.
-        local api="https://api.github.com/repos/${REPO}/releases/tags/${VERSION}"
-        local id
-        id="$(curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" "$api" \
-            | python3 -c 'import json,sys; n=sys.argv[1]; print(next(a["id"] for a in json.load(sys.stdin)["assets"] if a["name"]==n))' "$1")" \
-            || die "Asset $1 im Release ${VERSION} nicht gefunden"
-        curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/octet-stream" \
-            -o "$out" "https://api.github.com/repos/${REPO}/releases/assets/${id}"
-    else
-        curl -fsSL -o "$out" "$url"
-    fi
+    curl -fsSL -o "$2" "https://github.com/${REPO}/releases/download/${VERSION}/$1"
 }
 
 if [[ -z "$TARBALL" ]]; then
