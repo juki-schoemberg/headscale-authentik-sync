@@ -1,0 +1,15 @@
+# Nur fuer Entwicklung (ruff, pytest). Ausgeliefert wird hs_authentik_sync.py allein.
+[project]
+name = "hs-authentik-sync"
+dynamic = ["version"]
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

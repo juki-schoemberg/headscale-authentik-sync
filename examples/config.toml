@@ -1,0 +1,26 @@
+# /etc/hs-authentik-sync/config.toml  (root:hs-sync 0640)
+
+# Erst nach geprueftem Dry-Run auf true setzen.
+apply = false
+
+authentik_url = "https://login.juki-schoemberg.de"
+# Issuer der Authentik-App "vpn" (wie in der Headscale-OIDC-Config).
+oidc_issuer   = "https://login.juki-schoemberg.de/application/o/vpn/"
+template      = "/etc/hs-authentik-sync/policy.template.hujson"
+
+# Mehr Entfernungen pro Lauf brechen ab (Ausnahme: --allow-mass-removal).
+max_removals  = 3
+
+# Geraete deaktivierter Authentik-User sofort ablaufen lassen.
+expire_deactivated = false
+
+# Optional (Standardwerte):
+# headscale_bin = "headscale"
+# state_dir     = "/var/lib/hs-authentik-sync"
+# history_keep  = 20
+# timeout       = 30
+# token_file    = "/pfad/zum/token"   # nur fuer manuelle Laeufe ohne systemd
+
+# Authentik-Gruppe = Platzhalter im Template
+[groups]
+"Tech-Admins" = "@authentik:Tech-Admins"

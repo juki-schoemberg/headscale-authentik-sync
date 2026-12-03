@@ -1,0 +1,27 @@
+// /etc/hs-authentik-sync/policy.template.hujson
+//
+// Quelle der Wahrheit fuer die Headscale-Policy. Nicht direkt in Headscale
+// aendern – der Sync ueberschreibt die Policy beim naechsten Lauf.
+//
+// Ein String-Element "@authentik:<Gruppe>" in einer Gruppenliste wird durch
+// die Provider-IDs der aktiven Mitglieder dieser Authentik-Gruppe ersetzt.
+{
+  "groups": {
+    "group:tech-admins": ["@authentik:Tech-Admins"],
+
+    // Statisch: Wer Server anmelden darf, aendert sich nicht automatisch.
+    "group:infra-owner": [
+      "https://login.juki-schoemberg.de/application/o/vpn/REPLACE_WITH_UID@",
+    ],
+  },
+
+  "tagOwners": {
+    "tag:infra":       ["group:infra-owner"],
+    "tag:juki-server": ["group:infra-owner"],
+  },
+
+  "grants": [
+    { "src": ["group:tech-admins"], "dst": ["tag:infra", "tag:juki-server"], "ip": ["*"] },
+    { "src": ["autogroup:member"],  "dst": ["autogroup:self"],               "ip": ["*"] },
+  ],
+}
