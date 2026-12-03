@@ -5,6 +5,8 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -48,9 +50,14 @@ jobs:
           cp install.sh dist/install.sh
           (cd dist && sha256sum "${name}.tar.gz" install.sh > SHA256SUMS)
           cat dist/SHA256SUMS
-      - name: Release anlegen
+      - name: Release anlegen oder Assets ergaenzen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes=$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[?"v {f=1; next} /^## / && f {exit} f' CHANGELOG.md)
-          gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --notes "${notes:-Siehe CHANGELOG.md}"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            # Release wurde in der GUI angelegt: nur Assets hochladen.
+            gh release upload "${GITHUB_REF_NAME}" dist/* --clobber
+          else
+            notes=$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[?"v {f=1; next} /^## / && f {exit} f' CHANGELOG.md)
+            gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --notes "${notes:-Siehe CHANGELOG.md}"
+          fi
